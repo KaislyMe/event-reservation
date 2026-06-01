@@ -13,6 +13,7 @@ export interface Event {
   location: string;
   date: string;
   image_url: string | null;
+  status?: string;
   created_by: number;
   creator_name?: string;
   created_at: string;

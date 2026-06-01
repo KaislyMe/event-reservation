@@ -5,6 +5,7 @@ interface Stats {
   totalUsers: number;
   totalEvents: number;
   totalBookings: number;
+  bookingTrend: { day: string; cnt: number }[];
   recentBookings: any[];
 }
 
