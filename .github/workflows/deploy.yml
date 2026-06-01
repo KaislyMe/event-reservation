@@ -1,0 +1,40 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Build client
+        run: |
+          cd client
+          npm ci
+          npm run build
+
+      - name: Install server deps
+        run: |
+          cd server
+          npm ci --production
+
+      - name: Deploy to server
+        uses: easingthemes/ssh-deploy@v4
+        with:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          REMOTE_HOST: ${{ secrets.REMOTE_HOST }}
+          REMOTE_USER: ${{ secrets.REMOTE_USER }}
+          TARGET: /opt/event-reservation/
+          EXCLUDE: "node_modules,.git,.github"
+          SCRIPT_AFTER: |
+            cd /opt/event-reservation/server
+            npm install --production
+            pm2 reload ecosystem.config.cjs || pm2 start ecosystem.config.cjs
+            echo "Deploy done"

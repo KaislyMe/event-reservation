@@ -1,0 +1,31 @@
+# Render.com Blueprint
+# 在 Render Dashboard → Blueprints → Connect Repo 即可自动部署
+
+services:
+  - type: web
+    name: event-reservation-api
+    env: node
+    plan: free
+    rootDir: server
+    buildCommand: npm install
+    startCommand: node --import tsx src/index.ts
+    envVars:
+      - key: PORT
+        value: 10000
+      - key: JWT_SECRET
+        generateValue: true
+      - key: NODE_ENV
+        value: production
+      - key: DATA_DIR
+        value: /opt/render/project/data
+      - key: UPLOADS_DIR
+        value: /opt/render/project/data/uploads
+      - key: BASE_URL
+        fromService:
+          name: event-reservation-api
+          type: web
+          property: url
+    disk:
+      name: data
+      mountPath: /opt/render/project/data
+      sizeGB: 1
